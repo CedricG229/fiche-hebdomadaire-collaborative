@@ -1,0 +1,1989 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fiche hebdomadaire collaborative — 11–15 mai 2026</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    :root {
+      --blue: #185FA5;
+      --blue-d: #0C447C;
+      --blue-l: #e6f1fb;
+      --green: #3B6D11;
+      --green-l: #EAF3DE;
+      --amber: #854F0B;
+      --amber-l: #FAEEDA;
+      --amber-m: #EF9F27;
+      --red: #A32D2D;
+      --red-l: #FCEBEB;
+      --red-m: #E24B4A;
+      --gray: #5F5E5A;
+      --gray-l: #f1efe8;
+      --gray-ll: #F8F7F4;
+      --border: #e2e0d8;
+      --text: #1a1917;
+      --text2: #6b6a65;
+      --text3: #b0aea8;
+      --radius: 10px;
+      --radius-sm: 6px;
+      --sat1: #E24B4A;
+      --sat2: #EF9F27;
+      --sat3: #63A522;
+      --sat4: #185FA5;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+      background: #F4F3EF;
+      color: var(--text);
+      font-size: 15px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    /* Layout */
+    .app {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 24px 20px 60px;
+    }
+
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .app-header h1 {
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    .app-header p {
+      font-size: 12px;
+      color: var(--text2);
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      margin-bottom: 3px;
+    }
+
+    .app-header-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    /* Status badge */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .status-draft {
+      background: var(--amber-l);
+      color: var(--amber);
+    }
+
+    .status-approved {
+      background: var(--green-l);
+      color: var(--green);
+    }
+
+    .status-review {
+      background: var(--blue-l);
+      color: var(--blue);
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+      gap: 0;
+      flex-wrap: wrap;
+    }
+
+    .tab {
+      padding: 10px 20px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      color: var(--text2);
+      border-bottom: 2px solid transparent;
+      transition: all .15s;
+    }
+
+    .tab:hover:not(.active) {
+      background: #edecea;
+    }
+
+    .tab.active {
+      color: var(--blue);
+      border-bottom-color: var(--blue);
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    /* Cards */
+    .card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text2);
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      margin-bottom: 14px;
+    }
+
+    .card.reserved {
+      border-left: 4px solid var(--red);
+    }
+
+    .card.blocked {
+      background: #f9f8f7;
+      opacity: 0.7;
+    }
+
+    /* Metrics */
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .met {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+
+    .met-l {
+      font-size: 12px;
+      color: var(--text2);
+      margin-bottom: 5px;
+    }
+
+    .met-v {
+      font-size: 24px;
+      font-weight: 600;
+    }
+
+    .met-s {
+      font-size: 11px;
+      color: var(--text3);
+      margin-top: 2px;
+    }
+
+    /* Charts row */
+    .charts-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    /* Forms */
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .form-row.full {
+      grid-template-columns: 1fr;
+    }
+
+    .fg {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .fg label {
+      font-size: 13px;
+      color: var(--text2);
+      font-weight: 500;
+    }
+
+    .fg input,
+    .fg textarea,
+    .fg select {
+      font-size: 14px;
+      padding: 8px 11px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: #fff;
+      color: var(--text);
+      width: 100%;
+      font-family: inherit;
+      transition: border-color .15s;
+    }
+
+    .fg input:focus,
+    .fg textarea:focus {
+      outline: none;
+      border-color: var(--blue);
+    }
+
+    .fg textarea {
+      resize: vertical;
+      min-height: 58px;
+    }
+
+    .fg input:disabled,
+    .fg textarea:disabled {
+      background: var(--gray-ll);
+      color: var(--text3);
+      cursor: not-allowed;
+      border-color: #eae9e4;
+    }
+
+    /* Day blocks */
+    .jour-block {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      transition: border-color .2s;
+    }
+
+    .jour-block.is-today {
+      border-color: var(--blue);
+      border-width: 1.5px;
+      background: #fafcff;
+    }
+
+    .jour-block.is-future {
+      opacity: .55;
+    }
+
+    .jour-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    /* Pills */
+    .pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .pill-today {
+      background: var(--green-l);
+      color: var(--green);
+    }
+
+    .pill-future {
+      background: var(--gray-ll);
+      color: var(--text3);
+    }
+
+    .pill-past {
+      background: var(--gray-l);
+      color: var(--gray);
+    }
+
+    .pill-info {
+      background: var(--blue-l);
+      color: var(--blue);
+    }
+
+    .pill-reserved {
+      background: var(--red-l);
+      color: var(--red);
+    }
+
+    .pill-location {
+      background: var(--blue-l);
+      color: var(--blue);
+      margin-left: 5px;
+    }
+
+    .lock-note {
+      font-size: 11px;
+      color: var(--text3);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .today-note {
+      font-size: 11px;
+      color: var(--green);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Stars */
+    .stars {
+      display: flex;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .star {
+      width: 32px;
+      height: 32px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 600;
+      background: #fff;
+      color: var(--text2);
+      transition: all .12s;
+    }
+
+    .star:hover:not(:disabled) {
+      border-color: var(--amber-m);
+      color: var(--amber);
+    }
+
+    .star.on {
+      background: var(--amber-l);
+      border-color: var(--amber-m);
+      color: var(--amber);
+    }
+
+    .star:disabled {
+      opacity: .3;
+      cursor: not-allowed;
+    }
+
+    /* Buttons */
+    .btn {
+      background: var(--blue);
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: background .15s;
+    }
+
+    .btn:hover {
+      background: var(--blue-d);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-sm {
+      background: transparent;
+      color: var(--text2);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all .15s;
+    }
+
+    .btn-sm:hover {
+      background: #edecea;
+    }
+
+    .btn-approve {
+      background: var(--green);
+    }
+
+    .btn-approve:hover {
+      background: #2a5710;
+    }
+
+    .btn-reject {
+      background: var(--red);
+    }
+
+    .btn-reject:hover {
+      background: #801f1f;
+    }
+
+    /* Bars */
+    .sbar-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .sbar-lbl {
+      font-size: 13px;
+      color: var(--text2);
+      width: 130px;
+      flex-shrink: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .sbar-w {
+      flex: 1;
+      background: var(--gray-ll);
+      border-radius: 10px;
+      height: 8px;
+      overflow: hidden;
+    }
+
+    .sbar-f {
+      height: 100%;
+      border-radius: 10px;
+      transition: width .4s;
+    }
+
+    .sbar-v {
+      font-size: 13px;
+      font-weight: 600;
+      width: 36px;
+      text-align: right;
+    }
+
+    /* Team */
+    .team-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .team-row:last-child {
+      border-bottom: none;
+    }
+
+    .av {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .badge {
+      display: inline-flex;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .bg {
+      background: var(--green-l);
+      color: var(--green);
+    }
+
+    .ba {
+      background: var(--amber-l);
+      color: var(--amber);
+    }
+
+    .br {
+      background: var(--red-l);
+      color: var(--red);
+    }
+
+    /* Activity list */
+    .ai {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: start;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .ai:last-child {
+      border-bottom: none;
+    }
+
+    /* Notification & Toasts */
+    .toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      pointer-events: none;
+    }
+
+    .toast-item {
+      pointer-events: auto;
+      min-width: 320px;
+      max-width: 400px;
+      padding: 18px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.75);
+      backdrop-filter: blur(16px) saturate(180%);
+      -webkit-backdrop-filter: blur(16px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.12), 0 5px 15px -5px rgba(0, 0, 0, 0.08);
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      animation: toast-in 0.5s cubic-bezier(0.19, 1, 0.22, 1) forwards;
+      transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .toast-item:hover {
+      transform: translateY(-2px);
+      background: rgba(255, 255, 255, 0.85);
+      box-shadow: 0 15px 45px -10px rgba(0, 0, 0, 0.15);
+    }
+
+    .toast-item.hide {
+      animation: toast-out 0.4s cubic-bezier(0.19, 1, 0.22, 1) forwards;
+    }
+
+    .toast-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 18px;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+    }
+
+    .toast-content {
+      flex: 1;
+      padding-top: 2px;
+    }
+
+    .toast-title {
+      font-weight: 700;
+      font-size: 15px;
+      margin-bottom: 3px;
+      color: var(--text);
+    }
+
+    .toast-msg {
+      font-size: 13.5px;
+      color: var(--text2);
+      line-height: 1.5;
+    }
+
+    .toast-progress {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      height: 3px;
+      background: rgba(0, 0, 0, 0.1);
+      width: 100%;
+      border-radius: 0 0 0 12px;
+      overflow: hidden;
+    }
+
+    .toast-progress-bar {
+      height: 100%;
+      width: 100%;
+      transform-origin: left;
+    }
+
+    .toast-info .toast-icon {
+      background: var(--blue-l);
+      color: var(--blue);
+    }
+
+    .toast-info .toast-progress-bar {
+      background: var(--blue);
+    }
+
+    .toast-success .toast-icon {
+      background: var(--green-l);
+      color: var(--green);
+    }
+
+    .toast-success .toast-progress-bar {
+      background: var(--green);
+    }
+
+    .toast-error .toast-icon {
+      background: var(--red-l);
+      color: var(--red);
+    }
+
+    .toast-error .toast-progress-bar {
+      background: var(--red);
+    }
+
+    @keyframes toast-in {
+      from {
+        transform: translateX(120%) scale(0.9);
+        opacity: 0;
+      }
+
+      to {
+        transform: translateX(0) scale(1);
+        opacity: 1;
+      }
+    }
+
+    @keyframes toast-out {
+      to {
+        transform: translateX(100%) scale(0.85);
+        opacity: 0;
+      }
+    }
+
+    /* Hidden original notifs */
+    .notif {
+      display: none !important;
+    }
+
+    /* Empty */
+    .empty {
+      text-align: center;
+      padding: 2.5rem 1rem;
+      color: var(--text3);
+      font-size: 14px;
+    }
+
+    .empty svg {
+      margin: 0 auto 10px;
+      display: block;
+      opacity: .4;
+    }
+
+    /* Score circle */
+    .score-circle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    /* Legend */
+    .legend {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--text2);
+      margin-top: 10px;
+    }
+
+    .legend span {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .leg-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+    }
+
+    /* Blocked zone info */
+    .blocked-info {
+      background: var(--red-l);
+      border-left: 4px solid var(--red);
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 12px;
+      font-size: 12px;
+    }
+
+    .blocked-info strong {
+      color: var(--red);
+    }
+
+    /* Modal Enhancement */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.2);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal.active {
+      display: flex;
+      animation: modal-bg-in 0.4s ease forwards;
+    }
+
+    .modal-content {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      border-radius: 24px;
+      padding: 32px;
+      max-width: 520px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+      transform: translateY(20px) scale(0.98);
+      opacity: 0;
+      transition: all 0.5s cubic-bezier(0.19, 1, 0.22, 1);
+    }
+
+    .modal.active .modal-content {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+
+    .modal-header {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: var(--text);
+    }
+
+    .modal-footer {
+      display: flex;
+      gap: 12px;
+      margin-top: 24px;
+      justify-content: flex-end;
+    }
+
+    @keyframes modal-bg-in {
+      from {
+        background: rgba(0, 0, 0, 0);
+      }
+
+      to {
+        background: rgba(0, 0, 0, 0.2);
+      }
+    }
+
+    /* Manager review section */
+    .review-section {
+      background: var(--blue-l);
+      border: 1px solid #a8d2e8;
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .review-section strong {
+      color: var(--blue);
+    }
+
+    @media (max-width: 680px) {
+      .metrics {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .charts-row {
+        grid-template-columns: 1fr;
+      }
+
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+
+      .app-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="toastContainer" class="toast-container"></div>
+  <div class="app">
+
+    <div class="app-header">
+      <div>
+        <p>Fiche de prévision hebdomadaire</p>
+        <h1>11 – 15 mai 2026</h1>
+      </div>
+      <div class="app-header-actions">
+        <button class="btn-sm" onclick="refreshDashboard()">↺ Actualiser</button>
+        <button class="btn-sm" onclick="showUserPoste()" style="background:var(--blue-l);color:var(--blue)">👤 <span
+            id="roleDisplay">Stagiaire LE</span></button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="showTab('db',this)">📊 Tableau de bord</button>
+      <button class="tab" onclick="showTab('sa',this)">✏️ Ma fiche</button>
+      <button class="tab" onclick="showTab('eq',this)">👥 Équipe</button>
+      <button class="tab" id="tmgr-tab" style="display:none" onclick="showTab('mgr',this)">✓ Approvisionnement</button>
+      <button class="tab" id="cadmin-tab" style="display:none" onclick="showTab('admin',this)">⚙️ Gestion</button>
+    </div>
+
+    <!-- TABLEAU DE BORD -->
+    <div id="db" class="panel active">
+      <div id="dnotif" class="notif"></div>
+
+      <div class="metrics">
+        <div class="met">
+          <div class="met-l">Collaborateurs actifs</div>
+          <div class="met-v" id="km">—</div>
+          <div class="met-s">cette semaine</div>
+        </div>
+        <div class="met">
+          <div class="met-l">Entrées saisies</div>
+          <div class="met-v" id="ke">—</div>
+          <div class="met-s">au total</div>
+        </div>
+        <div class="met">
+          <div class="met-l">Score moyen</div>
+          <div class="met-v" id="ks">—</div>
+          <div class="met-s">/4</div>
+        </div>
+        <div class="met">
+          <div class="met-l">Réalisés</div>
+          <div class="met-v" id="kr">—</div>
+          <div class="met-s">taux complétude</div>
+        </div>
+      </div>
+
+      <div class="charts-row">
+        <div class="card">
+          <div class="card-title">Score moyen par jour</div>
+          <canvas id="cDay" style="max-height:200px"></canvas>
+        </div>
+        <div class="card">
+          <div class="card-title">Répartition des scores</div>
+          <canvas id="cPie" style="max-height:200px"></canvas>
+          <div id="pie-legend" class="legend" style="justify-content:center"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Score par collaborateur</div>
+        <div id="cbars"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Activités récentes</div>
+        <div id="crecent"></div>
+      </div>
+    </div>
+
+    <!-- SAISIE INDIVIDUELLE -->
+    <div id="sa" class="panel">
+      <div id="sanotif" class="notif"></div>
+
+      <div class="card">
+        <div class="card-title">Mon profil</div>
+        <div class="form-row">
+          <div class="fg">
+            <label>Nom complet</label>
+            <input type="text" id="u-nom" placeholder="Jean Dupont" value="">
+          </div>
+          <div class="fg">
+            <label>Poste</label>
+            <select id="u-poste" disabled>
+              <option value="Associé Gérant">👑 Associé Gérant</option>
+              <option value="Chef de Mission OM">⚙️ Chef de Mission OM</option>
+              <option value="Chef de Mission">📋 Chef de Mission</option>
+              <option value="Auditeur Senior">👔 Auditeur Senior</option>
+              <option value="Reviseur Junior">📝 Reviseur Junior</option>
+              <option value="Stagiaire LE">🎓 Stagiaire LE</option>
+            </select>
+            <p style="font-size:11px;color:var(--text3);margin-top:4px">Votre poste (défini au lancement)</p>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="fg">
+            <label>Localisation principale</label>
+            <select id="u-loc">
+              <option value="">—</option>
+              <option value="Siège (Godomey)">Siège (Godomey)</option>
+              <option value="Sur site client">Sur site client</option>
+              <option value="Télétravail/Mission">Télétravail/Mission</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label>Client principal (si applicable)</label>
+            <input type="text" id="u-client" placeholder="Ex: Entreprise ABC SARL">
+          </div>
+        </div>
+      </div>
+
+      <div id="form-container"></div>
+
+      <div style="display:flex;gap:10px;margin-top:20px">
+        <button class="btn" onclick="saveDraft()">💾 Enregistrer en brouillon</button>
+        <button class="btn" style="background:var(--green)" onclick="submitForm()">✓ Soumettre pour validation</button>
+      </div>
+    </div>
+
+    <!-- ÉQUIPE -->
+    <div id="eq" class="panel">
+      <div class="card">
+        <div class="card-title">Collaborateurs</div>
+        <div id="tlist"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Classement (scores)</div>
+        <div id="rlist"></div>
+      </div>
+    </div>
+
+    <!-- MANAGER - APPROVISIONNEMENT -->
+    <div id="mgr" class="panel" style="display:none">
+      <div id="mgrnotif" class="notif"></div>
+
+      <div class="card">
+        <div class="card-title">Fiches en attente d'approbation</div>
+        <div id="pending-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Historique des validations</div>
+        <div id="approved-list"></div>
+      </div>
+    </div>
+
+    <!-- ADMIN - GESTION -->
+    <div id="admin" class="panel" style="display:none">
+      <div id="adminnotif" class="notif"></div>
+
+      <div class="card">
+        <div class="card-title">🔒 Gestion des plages réservées</div>
+        <p style="font-size:13px;color:var(--text2);margin-bottom:14px">Bloquez des périodes pour empêcher les
+          collaborateurs de se les assigner (réunions, fermetures, interventions obligatoires)</p>
+
+        <div class="form-row full">
+          <div class="fg">
+            <label>Collaborateur concerné (ou laissez vide pour tous)</label>
+            <input type="text" id="res-colab" placeholder="Nom du collaborateur">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="fg">
+            <label>Jour</label>
+            <select id="res-day">
+              <option value="">—</option>
+              <option value="Lundi">Lundi</option>
+              <option value="Mardi">Mardi</option>
+              <option value="Mercredi">Mercredi</option>
+              <option value="Jeudi">Jeudi</option>
+              <option value="Vendredi">Vendredi</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label>Type d'occupation</label>
+            <select id="res-type">
+              <option value="">—</option>
+              <option value="Réunion client">Réunion client</option>
+              <option value="Réunion interne">Réunion interne</option>
+              <option value="Formation">Formation</option>
+              <option value="Congé">Congé</option>
+              <option value="Fermeture bureau">Fermeture bureau</option>
+              <option value="Autre">Autre</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row full">
+          <div class="fg">
+            <label>Description/Notes</label>
+            <textarea id="res-notes" placeholder="Ex: Audit annuel chez Client XYZ"></textarea>
+          </div>
+        </div>
+
+        <button class="btn" onclick="addReservedSlot()">➕ Ajouter une plage réservée</button>
+
+        <div style="margin-top:20px;border-top:1px solid var(--border);padding-top:20px">
+          <h3 style="font-size:14px;font-weight:600;margin-bottom:12px">Plages réservées actuelles</h3>
+          <div id="reserved-list"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">👥 Équipe par poste</div>
+        <div id="poste-list"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- MODAL D'INTEGRATION (REMPLACE PROMPT) -->
+  <div id="onboardingModal" class="modal">
+    <div class="modal-content" style="max-width: 440px;">
+      <div class="modal-header">Bienvenue 👋</div>
+      <p style="font-size:13px;color:var(--text2);margin-bottom:20px">Veuillez configurer votre profil pour commencer à
+        utiliser la plateforme.</p>
+
+      <div class="fg" style="margin-bottom: 16px;">
+        <label>Votre nom complet</label>
+        <input type="text" id="setup-nom" placeholder="Ex: Jean Dupont">
+      </div>
+
+      <div class="fg" style="margin-bottom: 24px;">
+        <label>Votre poste</label>
+        <select id="setup-poste">
+          <option value="Associé Gérant">👑 Associé Gérant</option>
+          <option value="Chef de Mission OM">⚙️ Chef de Mission OM</option>
+          <option value="Chef de Mission">📋 Chef de Mission</option>
+          <option value="Auditeur Senior">👔 Auditeur Senior</option>
+          <option value="Reviseur Junior">📝 Reviseur Junior</option>
+          <option value="Stagiaire LE" selected>🎓 Stagiaire LE</option>
+        </select>
+      </div>
+
+      <button class="btn" style="width: 100%; justify-content: center; padding: 14px;" onclick="completeOnboarding()">
+        Commencer l'expérience
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL CHANGEMENT DE POSTE (DÉMO) -->
+  <div id="roleModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">Tester différents postes (démo)</div>
+      <p style="font-size:13px;color:var(--text2);margin-bottom:14px">Sélectionnez votre poste pour voir les droits
+        spécifiques :</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <button class="btn-sm" style="width:100%;background:#185FA5;color:#fff;justify-content:center"
+          onclick="setPoste('Associé Gérant');closeModal('roleModal')">👑 Associé Gérant</button>
+        <button class="btn-sm" style="width:100%;background:#D35400;color:#fff;justify-content:center"
+          onclick="setPoste('Chef de Mission OM');closeModal('roleModal')">⚙️ Chef de Mission OM</button>
+        <button class="btn-sm" style="width:100%;background:#854F0B;color:#fff;justify-content:center"
+          onclick="setPoste('Chef de Mission');closeModal('roleModal')">📋 Chef de Mission</button>
+        <button class="btn-sm" style="width:100%;background:#3B6D11;color:#fff;justify-content:center"
+          onclick="setPoste('Auditeur Senior');closeModal('roleModal')">👔 Auditeur Senior</button>
+        <button class="btn-sm" style="width:100%;background:#EF9F27;color:#fff;justify-content:center"
+          onclick="setPoste('Reviseur Junior');closeModal('roleModal')">📝 Reviseur Junior</button>
+        <button class="btn-sm" style="width:100%;background:#A32D2D;color:#fff;justify-content:center"
+          onclick="setPoste('Stagiaire LE');closeModal('roleModal')">🎓 Stagiaire LE</button>
+      </div>
+      <p style="font-size:11px;color:var(--text3);margin-top:14px;text-align:center">👑 Associé approuve tout<br>⚙️ Chef
+        de Mission OM approuve son équipe<br>📋 Chef de Mission approuve aussi<br>Sa propre fiche est validée par
+        l'Associé</p>
+    </div>
+  </div>
+
+  <!-- MODAL VALIDATION FICHE -->
+  <div id="approvalModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">Approuver la fiche</div>
+      <div id="approval-content" style="font-size:13px;color:var(--text2);margin-bottom:14px"></div>
+      <div class="form-row full">
+        <div class="fg">
+          <label>Commentaire (optionnel)</label>
+          <textarea id="approval-comment" placeholder="Vérifications effectuées..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-sm" onclick="closeModal('approvalModal')">Annuler</button>
+        <button class="btn btn-reject" onclick="rejectFiche()">❌ Rejeter</button>
+        <button class="btn btn-approve" onclick="approveFiche()">✓ Approuver</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ===== DONNÉES GLOBALES =====
+    const DAYS = [
+      { lbl: 'Lundi', date: '11 mai' },
+      { lbl: 'Mardi', date: '12 mai' },
+      { lbl: 'Mercredi', date: '13 mai' },
+      { lbl: 'Jeudi', date: '14 mai' },
+      { lbl: 'Vendredi', date: '15 mai' }
+    ];
+    const ABG = ['#E24B4A', '#EF9F27', '#63A522', '#185FA5', '#854F0B', '#9B59B6', '#1ABC9C', '#34495E', '#D35400', '#C0392B', '#27AE60', '#2980B9'];
+    const ATX = ['#fff', '#fff', '#fff', '#fff', '#fff', '#fff', '#fff', '#fff', '#fff', '#fff', '#fff', '#fff'];
+    const SAT_COL = ['#E24B4A', '#EF9F27', '#63A522', '#185FA5'];
+
+    let entries = JSON.parse(localStorage.getItem('entries') || '[]');
+    let submissions = JSON.parse(localStorage.getItem('submissions') || '[]');
+    let reservedSlots = JSON.parse(localStorage.getItem('reserved') || '[]');
+    let collaborators = JSON.parse(localStorage.getItem('collaborators') || '[]');
+
+    // Structure hiérarchique du cabinet
+    const POSTES = {
+      'Associé Gérant': { level: 5, canApprove: true, canValidate: ['Chef de Mission OM', 'Chef de Mission', 'Auditeur Senior', 'Reviseur Junior', 'Stagiaire LE'], icon: '👑', isAdmin: true },
+      'Chef de Mission OM': { level: 4.5, canApprove: true, canValidate: ['Chef de Mission', 'Auditeur Senior', 'Reviseur Junior', 'Stagiaire LE'], icon: '⚙️', isAdmin: true, needsApprovalFrom: 'Associé Gérant' },
+      'Chef de Mission': { level: 4, canApprove: true, canValidate: ['Auditeur Senior', 'Reviseur Junior', 'Stagiaire LE'], icon: '📋', isAdmin: false },
+      'Auditeur Senior': { level: 3, canApprove: false, canValidate: [], icon: '👔', isAdmin: false },
+      'Reviseur Junior': { level: 2, canApprove: false, canValidate: [], icon: '📝', isAdmin: false },
+      'Stagiaire LE': { level: 1, canApprove: false, canValidate: [], icon: '🎓', isAdmin: false }
+    };
+
+    let currentUser = { nom: '', poste: '', svc: '', loc: '', client: '', status: 'draft' };
+    let userPoste = localStorage.getItem('userPoste') || 'Stagiaire LE';
+    let currentApprovalFiche = null;
+
+    let cDay, cPie;
+
+    function initApp() {
+      updateUIForPoste();
+      refreshDashboard();
+      renderTeam();
+      buildForms();
+    }
+
+    function getPosteColor(poste) {
+      const colors = {
+        'Associé Gérant': '#185FA5',
+        'Chef de Mission OM': '#D35400',
+        'Chef de Mission': '#854F0B',
+        'Auditeur Senior': '#3B6D11',
+        'Reviseur Junior': '#EF9F27',
+        'Stagiaire LE': '#A32D2D'
+      };
+      return colors[poste] || '#5F5E5A';
+    }
+
+    // ===== GESTION RÔLES HIÉRARCHIQUES =====
+    function updateUIForPoste() {
+      const tmgrTab = document.getElementById('tmgr-tab');
+      const cadminTab = document.getElementById('cadmin-tab');
+      const roleDisplay = document.getElementById('roleDisplay');
+      const posteInfo = POSTES[userPoste];
+
+      roleDisplay.textContent = `${posteInfo.icon} ${userPoste}`;
+
+      // Chefs de Mission, Chef de Mission OM et Associé Gérant peuvent approuver
+      if (['Chef de Mission OM', 'Chef de Mission', 'Associé Gérant'].includes(userPoste)) {
+        tmgrTab.style.display = 'block';
+      }
+
+      // Associé Gérant et Chef de Mission OM peuvent accéder à l'admin
+      if (['Associé Gérant', 'Chef de Mission OM'].includes(userPoste)) {
+        cadminTab.style.display = 'block';
+      }
+
+      renderPendingFiches();
+      renderReservedSlots();
+      renderTeamByPoste();
+    }
+
+    function setPoste(poste) {
+      userPoste = poste;
+      localStorage.setItem('userPoste', poste);
+      updateUIForPoste();
+      refreshDashboard();
+      Toast.info(`Poste changé: ${POSTES[poste].icon} ${poste}`);
+    }
+
+    function showUserPoste() {
+      openModal('roleModal');
+    }
+
+    function renderTeamByPoste() {
+      const container = document.getElementById('poste-list');
+      if (userPoste !== 'Associé Gérant') return;
+
+      if (!collaborators.length) {
+        container.innerHTML = '<div class="empty">Aucun collaborateur enregistré</div>';
+        return;
+      }
+
+      container.innerHTML = collaborators.map(c => `
+      <div class="team-row">
+        <div class="av" style="background:${getPosteColor(c.poste)};color:#fff">${POSTES[c.poste].icon}</div>
+        <div style="flex:1;min-width:0">
+          <p style="font-size:14px;font-weight:600">${c.nom}</p>
+          <p style="font-size:12px;color:var(--text2)">${c.poste} · ${c.loc || '—'}</p>
+        </div>
+      </div>
+    `).join('');
+    }
+
+    // ===== MODAL UTILITAIRES =====
+    function openModal(id) {
+      document.getElementById(id).classList.add('active');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('active');
+    }
+
+    // ===== SYSTÈME DE TOASTS PREMIUM =====
+    const Toast = {
+      show(msg, type = 'success', title = '') {
+        const container = document.getElementById('toastContainer');
+        const item = document.createElement('div');
+        item.className = `toast-item toast-${type}`;
+
+        const icons = {
+          success: 'fa-check-circle',
+          error: 'fa-exclamation-triangle',
+          info: 'fa-info-circle',
+          warning: 'fa-exclamation-circle'
+        };
+
+        const titles = {
+          success: 'Succès',
+          error: 'Erreur',
+          info: 'Information',
+          warning: 'Attention'
+        };
+
+        const finalTitle = title || titles[type];
+        const iconClass = icons[type];
+
+        item.innerHTML = `
+        <div class="toast-icon"><i class="fas ${iconClass}"></i></div>
+        <div class="toast-content">
+          <div class="toast-title">${finalTitle}</div>
+          <div class="toast-msg">${msg}</div>
+        </div>
+        <div class="toast-progress">
+          <div class="toast-progress-bar"></div>
+        </div>
+      `;
+
+        container.appendChild(item);
+
+        const progressBar = item.querySelector('.toast-progress-bar');
+        progressBar.animate([
+          { transform: 'scaleX(1)' },
+          { transform: 'scaleX(0)' }
+        ], { duration: 4500, easing: 'linear' });
+
+        const timeout = setTimeout(() => hideToast(item), 4500);
+
+        item.onclick = () => {
+          clearTimeout(timeout);
+          hideToast(item);
+        };
+
+        function hideToast(el) {
+          el.classList.add('hide');
+          el.addEventListener('animationend', () => el.remove());
+        }
+      },
+      success(msg, title) { this.show(msg, 'success', title); },
+      error(msg, title) { this.show(msg, 'error', title); },
+      info(msg, title) { this.show(msg, 'info', title); },
+      warning(msg, title) { this.show(msg, 'warning', title); }
+    };
+
+    function showNotification(elemId, msg, type = 'success') {
+      // Redirection vers le nouveau système de Toasts
+      Toast.show(msg, type);
+    }
+
+    // Surcharge de Swal pour le thème de l'app
+    const AppAlert = {
+      _base(config) {
+        return Swal.fire({
+          ...config,
+          background: 'rgba(255, 255, 255, 0.9)',
+          backdrop: `rgba(0,0,0,0.2) blur(8px)`,
+          borderRadius: '24px',
+          confirmButtonColor: '#185FA5',
+          cancelButtonColor: '#5F5E5A',
+          customClass: {
+            popup: 'swal-premium-popup',
+            title: 'swal-premium-title',
+            htmlContainer: 'swal-premium-text',
+            confirmButton: 'swal-premium-btn',
+            cancelButton: 'swal-premium-btn-cancel'
+          }
+        });
+      },
+      confirm(title, text, icon = 'question') {
+        return this._base({
+          title, text, icon,
+          showCancelButton: true,
+          confirmButtonText: 'Confirmer',
+          cancelButtonText: 'Annuler'
+        });
+      },
+      success(title, text) {
+        return this._base({
+          title, text, icon: 'success',
+          confirmButtonText: 'Parfait'
+        });
+      },
+      error(title, text) {
+        return this._base({
+          title, text, icon: 'error',
+          confirmButtonText: 'Fermer'
+        });
+      }
+    };
+
+    // ===== FORMULAIRES =====
+    function buildForms() {
+      const container = document.getElementById('form-container');
+      const dayId = new Date().getDay();
+      const today = new Date().toISOString().split('T')[0];
+
+      container.innerHTML = DAYS.map((d, i) => {
+        const isPast = i < (dayId - 1);
+        const isToday = i === (dayId - 1);
+        const isFuture = i > (dayId - 1);
+        const st = isPast ? 'past' : isToday ? 'today' : 'future';
+        const entryKey = `${currentUser.nom}_${d.lbl}`;
+        const entry = entries.find(e => e.nom === currentUser.nom && e.lbl === d.lbl) || {};
+        const reserved = reservedSlots.filter(r => (!r.colab || r.colab === currentUser.nom) && r.day === d.lbl);
+        const isBlocked = reserved.length > 0;
+
+        return `
+      <div class="jour-block ${isToday ? 'is-today' : ''} ${isFuture ? 'is-future' : ''} ${isBlocked ? 'blocked' : ''}">
+        <div class="jour-header">
+          <div>
+            <span class="pill pill-${st}">${d.lbl}</span>
+            <span style="font-size:12px;color:var(--text2);margin-left:8px">${d.date}</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            ${entry.status === 'approved' ? '<span class="status-badge status-approved">✓ Approuvée</span>' : entry.status === 'draft' ? '<span class="status-badge status-draft">📝 Brouillon</span>' : entry.status === 'pending' ? '<span class="status-badge status-review">⏳ En attente</span>' : ''}
+          </div>
+        </div>
+
+        ${isBlocked ? `<div class="blocked-info"><strong>⚠️ Jour bloqué :</strong> ${reserved.map(r => r.type).join(', ')}</div>` : ''}
+
+        <div class="form-row">
+          <div class="fg">
+            <label>Client</label>
+            <input type="text" id="client_${d.lbl}" value="${entry.client || currentUser.client || ''}" placeholder="SARL ABC..." ${isBlocked ? 'disabled' : ''}>
+          </div>
+          <div class="fg">
+            <label>Activité prévue</label>
+            <input type="text" id="prev_${d.lbl}" value="${entry.prev || ''}" placeholder="Audit, Conseil, Comptabilité..." ${isBlocked ? 'disabled' : ''}>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="fg">
+            <label>Réalisée</label>
+            <input type="text" id="real_${d.lbl}" value="${entry.real || ''}" placeholder="Tâche complétée" ${isPast || isBlocked ? '' : 'disabled'}>
+          </div>
+          <div class="fg">
+            <label>Localisation</label>
+            <select id="loc_${d.lbl}" ${isBlocked ? 'disabled' : ''}>
+              <option value="">—</option>
+              <option value="Siège (Godomey)" ${(entry.loc || currentUser.loc) === 'Siège (Godomey)' ? 'selected' : ''}>Siège (Godomey)</option>
+              <option value="Sur site client" ${(entry.loc || currentUser.loc) === 'Sur site client' ? 'selected' : ''}>Sur site client</option>
+              <option value="Télétravail/Mission" ${(entry.loc || currentUser.loc) === 'Télétravail/Mission' ? 'selected' : ''}>Télétravail/Mission</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="fg">
+          <label>Satisfaction</label>
+          <div class="stars">
+            ${[1, 2, 3, 4].map(s => `<button class="star ${entry.sat === s ? 'on' : ''}" onclick="setSat('${d.lbl}', ${s})" ${isBlocked ? 'disabled' : ''}>${s}</button>`).join('')}
+          </div>
+          ${entry.sat !== null && entry.sat !== undefined ? `<p style="font-size:11px;color:var(--text2);margin-top:4px">Score: ${entry.sat}/4</p>` : ''}
+        </div>
+      </div>`;
+      }).join('');
+    }
+
+    function setSat(day, val) {
+      const entry = entries.find(e => e.nom === currentUser.nom && e.lbl === day) || { nom: currentUser.nom, lbl: day, sat: null, st: 'today' };
+      if (!entries.includes(entry)) entries.push(entry);
+      entry.sat = val;
+    }
+
+    function saveDraft() {
+      // Synchronisation du profil
+      const nameInput = document.getElementById('u-nom').value.trim();
+      if (nameInput) {
+        currentUser.nom = nameInput;
+        localStorage.setItem('userName', nameInput);
+      }
+
+      if (!currentUser.nom) {
+        Toast.error('Veuillez renseigner votre nom complet dans votre profil.', 'Action Requise');
+        return;
+      }
+
+      DAYS.forEach(d => {
+        const prevVal = document.getElementById(`prev_${d.lbl}`);
+        const realVal = document.getElementById(`real_${d.lbl}`);
+        const locVal = document.getElementById(`loc_${d.lbl}`);
+        const clientVal = document.getElementById(`client_${d.lbl}`);
+
+        if (prevVal && prevVal.value) {
+          let entry = entries.find(e => e.nom === currentUser.nom && e.lbl === d.lbl);
+          if (!entry) {
+            entry = { nom: currentUser.nom, lbl: d.lbl, poste: userPoste, client: currentUser.client, status: 'draft' };
+            entries.push(entry);
+          }
+          entry.prev = prevVal.value;
+          entry.real = realVal?.value || '';
+          entry.loc = locVal?.value || currentUser.loc;
+          entry.client = clientVal?.value || currentUser.client;
+          entry.poste = userPoste;
+          entry.status = 'draft';
+        }
+      });
+
+      localStorage.setItem('entries', JSON.stringify(entries));
+      Toast.success('Vos modifications ont été enregistrées localement.', 'Brouillon Sauvegardé');
+    }
+
+    async function submitForm() {
+      if (!currentUser.nom) {
+        Toast.error('Veuillez renseigner votre nom avant de soumettre.', 'Action Interdite');
+        return;
+      }
+
+      const result = await AppAlert.confirm(
+        'Soumettre la fiche ?',
+        'Une fois soumise, vous ne pourrez plus modifier vos entrées jusqu\'à la validation par un manager.',
+        'warning'
+      );
+
+      if (!result.isConfirmed) return;
+
+      DAYS.forEach(d => {
+        const prevVal = document.getElementById(`prev_${d.lbl}`);
+        if (prevVal && prevVal.value) {
+          let entry = entries.find(e => e.nom === currentUser.nom && e.lbl === d.lbl);
+          if (!entry) {
+            entry = { nom: currentUser.nom, lbl: d.lbl, poste: userPoste, client: currentUser.client, status: 'pending' };
+            entries.push(entry);
+          }
+          entry.prev = prevVal.value;
+          entry.real = document.getElementById(`real_${d.lbl}`).value || '';
+          entry.loc = document.getElementById(`loc_${d.lbl}`).value || currentUser.loc;
+          entry.client = document.getElementById(`client_${d.lbl}`).value || currentUser.client;
+          entry.poste = userPoste;
+          entry.status = 'pending';
+        }
+      });
+
+      const submission = {
+        id: Date.now(),
+        nom: currentUser.nom,
+        poste: userPoste,
+        timestamp: new Date().toLocaleString('fr-FR'),
+        entries: entries.filter(e => e.nom === currentUser.nom),
+        status: 'pending'
+      };
+      submissions.push(submission);
+
+      localStorage.setItem('entries', JSON.stringify(entries));
+      localStorage.setItem('submissions', JSON.stringify(submissions));
+
+      AppAlert.success('Fiche Soumise !', 'Votre fiche hebdomadaire a été envoyée pour validation.');
+
+      buildForms();
+      refreshDashboard();
+    }
+
+    // ===== GESTION VALIDATIONS HIÉRARCHIQUES =====
+    function renderPendingFiches() {
+      // Seuls Associé Gérant et Chefs de Mission peuvent approuver
+      if (!['Associé Gérant', 'Chef de Mission OM', 'Chef de Mission'].includes(userPoste)) return;
+
+      const pending = submissions.filter(s => s.status === 'pending');
+      const container = document.getElementById('pending-list');
+
+      // Si Chef de Mission OM, il voit seulement les fiches de son équipe + sa propre fiche pour validation par Associé
+      let filteredPending = pending;
+      if (userPoste === 'Chef de Mission OM') {
+        // Il approuve tout sauf sa propre fiche (validée par Associé)
+        filteredPending = pending.filter(s => s.nom !== currentUser.nom);
+      }
+
+      if (!filteredPending.length) {
+        container.innerHTML = '<div class="empty">Aucune fiche en attente</div>';
+        return;
+      }
+
+      container.innerHTML = filteredPending.map(s => `
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <p style="font-weight:600;color:var(--text)">${s.nom}</p>
+            <p style="font-size:12px;color:var(--text2)">${s.timestamp}</p>
+            <p style="font-size:12px;color:var(--text2);margin-top:4px">${s.entries.length} entrée(s)</p>
+            ${s.poste ? `<p style="font-size:11px;color:var(--text3);margin-top:2px">${POSTES[s.poste]?.icon} ${s.poste}</p>` : ''}
+          </div>
+          <button class="btn btn-sm" onclick="openApprovalModal(${s.id})">✓ Examiner</button>
+        </div>
+      </div>
+    `).join('');
+
+      // Si Associé Gérant, afficher aussi les fiches du Chef de Mission OM
+      if (userPoste === 'Associé Gérant') {
+        const omFiches = pending.filter(s => s.poste === 'Chef de Mission OM');
+        if (omFiches.length > 0) {
+          const omSection = document.createElement('div');
+          omSection.innerHTML = `
+          <h3 style="font-size:14px;font-weight:600;margin-top:20px;margin-bottom:12px;color:var(--blue)">📋 Fiches du Chef de Mission OM</h3>
+          ${omFiches.map(s => `
+            <div class="card" style="border-left:4px solid #D35400">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <div>
+                  <p style="font-weight:600;color:#D35400">⚙️ ${s.nom}</p>
+                  <p style="font-size:12px;color:var(--text2)">${s.timestamp}</p>
+                  <p style="font-size:12px;color:var(--text2);margin-top:4px">${s.entries.length} entrée(s)</p>
+                </div>
+                <button class="btn btn-sm" style="border-color:#D35400;color:#D35400" onclick="openApprovalModal(${s.id})">✓ Valider</button>
+              </div>
+            </div>
+          `).join('')}
+        `;
+          container.appendChild(omSection);
+        }
+      }
+    }
+
+    function openApprovalModal(submissionId) {
+      const submission = submissions.find(s => s.id === submissionId);
+      currentApprovalFiche = submission;
+      const content = document.getElementById('approval-content');
+      const isOMFiche = submission.poste === 'Chef de Mission OM';
+      const isAssociatedValidating = userPoste === 'Associé Gérant' && isOMFiche;
+
+      content.innerHTML = `
+      <strong>${submission.nom}</strong> ${submission.poste ? `(${POSTES[submission.poste]?.icon} ${submission.poste})` : ''} (${submission.timestamp})<br>
+      ${isAssociatedValidating ? '<div style="background:#D35400;color:#fff;padding:8px;border-radius:6px;margin:8px 0;font-size:12px;font-weight:600">⚙️ Validation du Chef de Mission OM</div>' : ''}
+      ${submission.entries.map(e => `
+        <div style="margin:8px 0;padding:8px;background:var(--gray-ll);border-radius:6px">
+          <strong>${e.lbl}</strong> - ${e.client || '—'}<br>
+          <span style="font-size:12px">Prévu: ${e.prev}</span>
+        </div>
+      `).join('')}
+    `;
+
+      openModal('approvalModal');
+    }
+
+    function approveFiche() {
+      if (!currentApprovalFiche) return;
+
+      currentApprovalFiche.status = 'approved';
+      currentApprovalFiche.approvedBy = `${POSTES[userPoste].icon} ${userPoste}`;
+      currentApprovalFiche.approvalDate = new Date().toLocaleString('fr-FR');
+      currentApprovalFiche.approvalComment = document.getElementById('approval-comment').value;
+
+      currentApprovalFiche.entries.forEach(e => {
+        const idx = entries.findIndex(en => en.nom === e.nom && en.lbl === e.lbl);
+        if (idx >= 0) entries[idx].status = 'approved';
+      });
+
+      localStorage.setItem('submissions', JSON.stringify(submissions));
+      localStorage.setItem('entries', JSON.stringify(entries));
+
+      closeModal('approvalModal');
+      AppAlert.success('Fiche Approuvée', `La fiche de ${currentApprovalFiche.nom} a été validée avec succès.`);
+      renderPendingFiches();
+      renderApprovedFiches();
+      refreshDashboard();
+    }
+
+    async function rejectFiche() {
+      if (!currentApprovalFiche) return;
+
+      const result = await AppAlert.confirm(
+        'Rejeter cette fiche ?',
+        'Le collaborateur devra corriger ses saisies avant de soumettre à nouveau.',
+        'error'
+      );
+
+      if (!result.isConfirmed) return;
+
+      currentApprovalFiche.status = 'rejected';
+      currentApprovalFiche.rejectionReason = document.getElementById('approval-comment').value;
+
+      currentApprovalFiche.entries.forEach(e => {
+        const idx = entries.findIndex(en => en.nom === e.nom && en.lbl === e.lbl);
+        if (idx >= 0) entries[idx].status = 'draft';
+      });
+
+      localStorage.setItem('submissions', JSON.stringify(submissions));
+      localStorage.setItem('entries', JSON.stringify(entries));
+
+      closeModal('approvalModal');
+      Toast.info('La fiche a été renvoyée en brouillon au collaborateur.', 'Fiche Rejetée');
+      renderPendingFiches();
+      renderApprovedFiches();
+      refreshDashboard();
+    }
+
+    function renderApprovedFiches() {
+      const canView = ['Associé Gérant', 'Chef de Mission OM', 'Chef de Mission'].includes(userPoste);
+      if (!canView) return;
+
+      const approved = submissions.filter(s => s.status === 'approved');
+      const container = document.getElementById('approved-list');
+
+      if (!approved.length) {
+        container.innerHTML = '<div class="empty">Aucune validation</div>';
+        return;
+      }
+
+      container.innerHTML = approved.map(s => `
+      <div style="padding:10px 0;border-bottom:1px solid var(--border)">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <p style="font-weight:600;color:var(--green)">${s.nom}</p>
+            <p style="font-size:12px;color:var(--text2)">${s.approvalDate} · Approuvée</p>
+          </div>
+          <span class="status-badge status-approved">✓ Validée</span>
+        </div>
+      </div>
+    `).join('');
+    }
+
+    // ===== GESTION PLAGES RÉSERVÉES =====
+    function addReservedSlot() {
+      const colab = document.getElementById('res-colab').value.trim();
+      const day = document.getElementById('res-day').value;
+      const type = document.getElementById('res-type').value;
+      const notes = document.getElementById('res-notes').value.trim();
+
+      if (!day || !type) {
+        Toast.error('Sélectionnez un jour et un type');
+        return;
+      }
+
+      const slot = {
+        id: Date.now(),
+        colab: colab || null,
+        day: day,
+        type: type,
+        notes: notes,
+        createdAt: new Date().toLocaleString('fr-FR')
+      };
+
+      reservedSlots.push(slot);
+      localStorage.setItem('reserved', JSON.stringify(reservedSlots));
+
+      document.getElementById('res-colab').value = '';
+      document.getElementById('res-day').value = '';
+      document.getElementById('res-type').value = '';
+      document.getElementById('res-notes').value = '';
+
+      Toast.success('Plage réservée ajoutée');
+      renderReservedSlots();
+      buildForms();
+      refreshDashboard();
+    }
+
+    function removeReservedSlot(id) {
+      reservedSlots = reservedSlots.filter(r => r.id !== id);
+      localStorage.setItem('reserved', JSON.stringify(reservedSlots));
+      Toast.success('Plage supprimée');
+      renderReservedSlots();
+      buildForms();
+    }
+
+    function renderReservedSlots() {
+      if (!['Associé Gérant', 'Chef de Mission OM'].includes(userPoste)) return;
+
+      const container = document.getElementById('reserved-list');
+
+      if (!reservedSlots.length) {
+        container.innerHTML = '<div class="empty" style="padding:1rem">Aucune plage réservée</div>';
+        return;
+      }
+
+      container.innerHTML = reservedSlots.map(r => `
+      <div class="card reserved" style="margin-bottom:8px">
+        <div style="display:flex;justify-content:space-between;align-items:start">
+          <div>
+            <p style="font-weight:600">${r.day} — ${r.type}</p>
+            ${r.colab ? `<p style="font-size:12px;color:var(--text2)">Collaborateur: ${r.colab}</p>` : '<p style="font-size:12px;color:var(--text2)">Tous les collaborateurs</p>'}
+            ${r.notes ? `<p style="font-size:12px;color:var(--text2);margin-top:4px">${r.notes}</p>` : ''}
+            <p style="font-size:11px;color:var(--text3);margin-top:4px">${r.createdAt}</p>
+          </div>
+          <button class="btn-sm" style="border-color:var(--red);color:var(--red)" onclick="removeReservedSlot(${r.id})">✕ Supprimer</button>
+        </div>
+      </div>
+    `).join('');
+    }
+
+    // ===== GESTION HIÉRARCHIE (ASSOCIÉ ET CHEF DE MISSION OM) =====
+    function renderTeamByPoste() {
+      if (!['Associé Gérant', 'Chef de Mission OM'].includes(userPoste)) return;
+
+      const container = document.getElementById('poste-list');
+
+      if (!entries.length) {
+        container.innerHTML = '<div class="empty">Aucun collaborateur avec entrées</div>';
+        return;
+      }
+
+      container.innerHTML = Object.entries(POSTES)
+        .sort((a, b) => b[1].level - a[1].level)
+        .map(([poste, data]) => {
+          const count = [...new Set(entries.filter(e => e.poste === poste).map(e => e.nom))].length;
+          return count > 0 ? `
+        <div style="padding:10px 0;border-bottom:1px solid var(--border)">
+          <p style="font-size:13px;font-weight:600;color:${getPosteColor(poste)}">${data.icon} ${poste}</p>
+          <p style="font-size:12px;color:var(--text3)">${count} collaborateur(s)</p>
+        </div>
+        ` : '';
+        }).join('');
+    }
+
+    // ===== UTILITAIRES UI =====
+    function showTab(tabId, btn) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    function sc(val) {
+      if (val <= 1.5) return SAT_COL[0];
+      if (val <= 2.5) return SAT_COL[1];
+      if (val <= 3.5) return SAT_COL[2];
+      return SAT_COL[3];
+    }
+
+    function initials(name) {
+      return name.split(' ').map(w => w[0]).join('').toUpperCase();
+    }
+
+    function sbadge(avg) {
+      return `<span class="score-circle" style="background:${sc(avg)}22;color:${sc(avg)};border:1.5px solid ${sc(avg)}55">${avg.toFixed(1)}</span>`;
+    }
+
+    // ===== DASHBOARD =====
+    function refreshDashboard() {
+      const colabs = [...new Set(entries.map(e => e.nom))];
+      document.getElementById('km').textContent = colabs.length;
+      document.getElementById('ke').textContent = entries.length;
+
+      const sats = entries.filter(e => e.sat !== null).map(e => e.sat);
+      const avg = sats.length ? sats.reduce((a, b) => a + b, 0) / sats.length : null;
+      const kse = document.getElementById('ks');
+      kse.textContent = avg !== null ? avg.toFixed(1) : '—';
+      kse.style.color = avg !== null ? sc(avg) : 'var(--text3)';
+
+      const withReal = entries.filter(e => e.real).length;
+      document.getElementById('kr').textContent = entries.length ? Math.round(withReal / entries.length * 100) + '%' : '—';
+
+      // Chart satisfaction
+      const dayAvg = DAYS.map(d => {
+        const ds = entries.filter(e => e.lbl === d.lbl && e.sat !== null).map(e => e.sat);
+        return ds.length ? parseFloat((ds.reduce((a, b) => a + b, 0) / ds.length).toFixed(2)) : null;
+      });
+      if (cDay) cDay.destroy();
+      cDay = new Chart(document.getElementById('cDay').getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven'],
+          datasets: [{ data: dayAvg, backgroundColor: dayAvg.map(v => v === null ? '#D3D1C7' : sc(v)), borderRadius: 5, borderSkipped: false }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => `Score: ${c.raw !== null ? c.raw.toFixed(1) : '—'}/4` } } },
+          scales: { y: { min: 0, max: 4, ticks: { stepSize: 1, font: { size: 11 } }, grid: { color: 'rgba(0,0,0,0.06)' } }, x: { grid: { display: false } } }
+        }
+      });
+
+      // Pie chart
+      const dist = [1, 2, 3, 4].map(v => entries.filter(e => e.sat === v).length);
+      if (cPie) cPie.destroy();
+      cPie = new Chart(document.getElementById('cPie').getContext('2d'), {
+        type: 'doughnut',
+        data: { labels: ['S1', 'S2', 'S3', 'S4'], datasets: [{ data: dist, backgroundColor: SAT_COL, borderWidth: 2, borderColor: '#fff' }] },
+        options: { responsive: true, maintainAspectRatio: false, cutout: '62%', plugins: { legend: { display: false } } }
+      });
+      const total = dist.reduce((a, b) => a + b, 0);
+      document.getElementById('pie-legend').innerHTML = [1, 2, 3, 4].map((v, i) =>
+        `<span><span class="leg-dot" style="background:${SAT_COL[i]}"></span>Score ${v}${total ? ` (${Math.round(dist[i] / total * 100)}%)` : ''}</span>`
+      ).join('');
+
+      // Barres colabs
+      const cb = document.getElementById('cbars');
+      if (!colabs.length) {
+        cb.innerHTML = '<div class="empty">Aucune donnée</div>';
+      } else {
+        const d2 = colabs.map(n => {
+          const cs = entries.filter(e => e.nom === n && e.sat !== null).map(e => e.sat);
+          return { n, avg: cs.length ? cs.reduce((a, b) => a + b, 0) / cs.length : null };
+        }).sort((a, b) => (b.avg || 0) - (a.avg || 0));
+        cb.innerHTML = d2.map(d => `
+        <div class="sbar-row">
+          <div class="sbar-lbl" title="${d.n}">${d.n}</div>
+          <div class="sbar-w"><div class="sbar-f" style="width:${d.avg ? Math.round(d.avg / 4 * 100) : 0}%;background:${d.avg ? sc(d.avg) : '#D3D1C7'}"></div></div>
+          <div class="sbar-v" style="color:${d.avg ? sc(d.avg) : 'var(--text3)'}">${d.avg !== null ? d.avg.toFixed(1) : '—'}</div>
+        </div>`).join('');
+      }
+
+      // Activités récentes
+      const cr = document.getElementById('crecent');
+      if (!entries.length) {
+        cr.innerHTML = '<div class="empty">Aucune entrée</div>';
+      } else {
+        cr.innerHTML = [...entries].reverse().slice(0, 10).map(e => {
+          const scColor = e.sat !== null ? SAT_COL[e.sat - 1] : null;
+          const locBadge = e.loc ? `<span class="pill pill-location">${e.loc}</span>` : '';
+          return `
+        <div class="ai">
+          <div>
+            <p style="font-size:13px;color:var(--text2);margin-bottom:4px">
+              <span class="pill pill-info">${e.lbl}</span>
+              <strong style="color:var(--text)">${e.nom}</strong>
+              ${e.poste ? `<span style="font-size:12px;color:var(--text2)"> · ${POSTES[e.poste].icon} ${e.poste}</span>` : ''}
+              ${locBadge}
+            </p>
+            ${e.client ? `<p style="font-size:12px;color:var(--text2);margin-bottom:3px">👤 ${e.client}</p>` : ''}
+            ${e.prev ? `<p style="font-size:13px;color:var(--text2)">→ ${e.prev}</p>` : ''}
+            ${e.real ? `<p style="font-size:13px;color:var(--text)">✓ ${e.real}</p>` : ''}
+          </div>
+          <div style="text-align:right;flex-shrink:0">
+            ${e.sat !== null ? `<span class="score-circle" style="background:${scColor}22;color:${scColor};border:1.5px solid ${scColor}55">${e.sat}</span>` : `<span style="font-size:11px;color:var(--text3)">en attente</span>`}
+          </div>
+        </div>`;
+        }).join('');
+      }
+    }
+
+    function renderTeam() {
+      const colabs = [...new Set(entries.map(e => e.nom))];
+      const tw = document.getElementById('tlist'), rw = document.getElementById('rlist');
+      if (!colabs.length) {
+        tw.innerHTML = '<div class="empty">Aucun collaborateur</div>';
+        rw.innerHTML = '<div class="empty">Aucune donnée</div>';
+        return;
+      }
+      const data = colabs.map((n, i) => {
+        const my = entries.filter(e => e.nom === n);
+        const sats = my.filter(e => e.sat !== null).map(e => e.sat);
+        const avg = sats.length ? sats.reduce((a, b) => a + b, 0) / sats.length : null;
+        const poste = my[0].poste || 'Stagiaire LE';
+        return { n, poste, avg, cnt: my.length, ci: i % ABG.length, loc: my[0].loc || '' };
+      });
+      tw.innerHTML = data.map(d => `
+      <div class="team-row">
+        <div class="av" style="background:${getPosteColor(d.poste)};color:#fff">${POSTES[d.poste].icon}</div>
+        <div style="flex:1;min-width:0">
+          <p style="font-size:14px;font-weight:600">${d.n}</p>
+          <p style="font-size:12px;color:var(--text2)">${d.poste} · ${d.loc ? d.loc : 'Localisation ?'}</p>
+          <p style="font-size:11px;color:var(--text3)">${d.cnt} entrée(s)</p>
+        </div>
+        <div>${d.avg !== null ? sbadge(d.avg) : '<span style="font-size:12px;color:var(--text3)">—</span>'}</div>
+      </div>`).join('');
+
+      const ranked = data.filter(d => d.avg !== null).sort((a, b) => b.avg - a.avg);
+      rw.innerHTML = ranked.length === 0
+        ? '<div class="empty">Aucun score</div>'
+        : ranked.map((d, i) => `
+        <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)">
+          <span style="font-size:14px;font-weight:700;color:${i === 0 ? '#BA7517' : i === 1 ? '#888780' : 'var(--text3)'}; width:22px">${i + 1}</span>
+          <div class="av" style="background:${getPosteColor(d.poste)};color:#fff">${POSTES[d.poste].icon}</div>
+          <div style="flex:1"><p style="font-size:14px;font-weight:600">${d.n}</p><p style="font-size:12px;color:var(--text2);margin-bottom:6px">${d.poste}</p><div class="sbar-w"><div class="sbar-f" style="width:${Math.round(d.avg / 4 * 100)}%;background:${sc(d.avg)}"></div></div></div>
+          <span style="font-size:20px;font-weight:700;color:${sc(d.avg)}">${d.avg.toFixed(1)}</span>
+        </div>`).join('');
+    }
+
+    function completeOnboarding() {
+      const nom = document.getElementById('setup-nom').value.trim();
+      const poste = document.getElementById('setup-poste').value;
+
+      if (!nom) {
+        Toast.error('Veuillez entrer votre nom pour continuer.');
+        return;
+      }
+
+      currentUser.nom = nom;
+      userPoste = poste;
+      currentUser.poste = poste;
+
+      localStorage.setItem('userName', nom);
+      localStorage.setItem('userPoste', poste);
+
+      closeModal('onboardingModal');
+      document.getElementById('u-nom').value = nom;
+      document.getElementById('u-poste').value = poste;
+
+      initApp();
+      Toast.success(`Bienvenue, ${nom} ! Appli prête.`);
+    }
+
+    // Initialisation
+    window.onload = () => {
+      const savedName = localStorage.getItem('userName');
+      const savedPoste = localStorage.getItem('userPoste');
+
+      if (savedName && savedPoste) {
+        currentUser.nom = savedName;
+        userPoste = savedPoste;
+        currentUser.poste = savedPoste;
+        document.getElementById('u-nom').value = savedName;
+        document.getElementById('u-poste').value = savedPoste;
+        initApp();
+      } else {
+        openModal('onboardingModal');
+      }
+    };
+  </script>
+</body>
+
+</html>
